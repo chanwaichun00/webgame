@@ -48,11 +48,11 @@
     -webkit-overflow-scrolling:touch;
   }
   .card h1{margin:0;font-size:30px;font-weight:200;letter-spacing:.32em;text-indent:.32em}
-  .card .sub{margin:8px 0 18px;font-size:12px;line-height:1.7;color:rgba(23,21,15,.5);font-weight:300}
-  .tips{list-style:none;margin:0 0 20px;padding:0;font-size:11.5px;line-height:1.9;color:rgba(23,21,15,.62);font-weight:300}
+  .card .sub{margin:8px 0 18px;font-size:12px;line-height:1.7;color:rgba(23,21,15,1);font-weight:300}
+  .tips{list-style:none;margin:0 0 20px;padding:0;font-size:11.5px;line-height:1.9;color:rgba(23,21,15,1);font-weight:300}
   .tips li{position:relative;padding-left:12px}
   .tips li::before{content:"";position:absolute;left:0;top:.85em;width:4px;height:1px;background:rgba(23,21,15,.45)}
-  .tips b{font-weight:400;color:rgba(23,21,15,.82)}
+  .tips b{font-weight:400;color:rgba(23,21,15,1)}
   kbd{
     display:inline-block;min-width:15px;text-align:center;font-family:inherit;font-size:10px;
     padding:1px 4px;margin:0 1px;border:1px solid rgba(23,21,15,.2);border-radius:4px;
@@ -176,6 +176,8 @@
   </div>
   <div class="btns">
     <button id="btn-mute" class="ghost">音效：開</button>
+    <button id="btn-flip" class="ghost">旋轉：右</button>
+    <button id="btn-pause" class="ghost">暫停</button>
   </div>
 </div>
 
@@ -185,7 +187,7 @@
     <p class="sub">用中文字的凹凸與字縫，堆出你的滿級人生。</p>
     <ul class="tips">
       <li><b>底部控制帶</b>：左右拖動，移動正在下落的詞語</li>
-      <li><b>右側控制帶</b>：上下拖動，旋轉詞語</li>
+      <li><b>旋轉控制帶</b>：上下拖動，旋轉詞語；可用右上角按鈕切換左右</li>
       <li>雙指可同時操作；鍵盤測試 <kbd>←</kbd><kbd>→</kbd> 移動、<kbd>↑</kbd><kbd>↓</kbd> 旋轉</li>
       <li>只有黑色筆畫有碰撞實體，透明處與字距空隙完全穿透</li>
       <li>每成功疊上一個詞得 1 分，詞語掉出平台即結束</li>
@@ -216,7 +218,7 @@
       <div class="dim-list" id="dim-list"></div>
     </div>
     <div class="actions">
-      <button id="btn-share" class="secondary">分享這座塔</button>
+      <button id="btn-share" class="secondary">分享個人生</button>
       <button id="btn-again" class="primary">再堆一次</button>
       <a class="secondary ig-link" href="#" target="_blank" rel="noopener noreferrer">追蹤我們的 Instagram</a>
     </div>
@@ -227,7 +229,7 @@
   <div class="card ad-card">
     <span class="ad-tag">Sponsored · 廣告</span>
     <a class="ad-link ig-link" href="#" target="_blank" rel="noopener noreferrer">
-      <img id="ad-img" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='300'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23EBD79B'/%3E%3Cstop offset='0.55' stop-color='%23B2C9DB'/%3E%3Cstop offset='1' stop-color='%23C6B9DA'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='600' height='300' fill='url(%23g)'/%3E%3Ctext x='300' y='166' text-anchor='middle' font-family='sans-serif' font-size='44' fill='%2317150F' opacity='0.65'%3EInstagram%3C/text%3E%3Ctext x='300' y='206' text-anchor='middle' font-family='sans-serif' font-size='14' letter-spacing='5' fill='%2317150F' opacity='0.45'%3ECLICK TO FOLLOW%3C/text%3E%3C/svg%3E" alt="廣告圖片">
+      <img id="ad-img" src="ad.jpg" alt="廣告圖片">
     </a>
     <p class="ad-caption">點擊圖片，追蹤我們的 Instagram。</p>
     <div class="actions">
@@ -239,6 +241,7 @@
 <div id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/matter-js@0.19.0/build/matter.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script>
 (function () {
 'use strict';
@@ -249,6 +252,9 @@ var Engine = M.Engine, Body = M.Body, Bodies = M.Bodies, Composite = M.Composite
 
 /* ★ 把這裡換成你的 Instagram 連結 */
 var IG_URL = 'https://www.instagram.com/boardgame_mission?cnvx=dXhraHdjdmQ4M3pq';
+
+/* ★ Instagram 帳號（分享文字會加上這一行） */
+var IG_HANDLE = '@boardgame_mission';
 
 /* =========================================================
    一、可調參數（集中設定）
@@ -268,7 +274,7 @@ var CFG = {
   MAX_CTRL_FALL: 2.2,
   MAX_CTRL_VX: 9,
   CTRL_GAIN: 0.34,
-  FRICTION: 0.93,
+  FRICTION: 0.95,
   FRICTION_STATIC: 2.2,
   RESTITUTION: 0,
   AIR: 0.02,
@@ -358,6 +364,7 @@ function saveBest(val) {
   }
 }
 
+/* 修正：看過廣告後 localStorage 應為 '1' */
 function hasSeenAd() {
   try { return localStorage.getItem(AD_KEY) === '1'; } catch (e) { return false; }
 }
@@ -442,12 +449,18 @@ function buildSpec(cat, def) {
   var H = Math.ceil(asc + desc + pad * 2);
   var baseline = pad + asc;
 
-  function paint(c) {
+  function paint(c, outline) {
     c.font = font;
     c.textAlign = 'left';
     c.textBaseline = 'alphabetic';
+    if (outline) {
+      c.lineWidth = Math.max(0.6, fs * 0.012);
+      c.strokeStyle = '#0E0C08';
+      c.lineJoin = 'round';
+    }
     var x = pad;
     for (var i = 0; i < chars.length; i++) {
+      if (outline) c.strokeText(chars[i], x, baseline);
       c.fillText(chars[i], x, baseline);
       x += widths[i] + gap;
     }
@@ -463,15 +476,15 @@ function buildSpec(cat, def) {
   roundRect(sc, bx, by, W - bx * 2, H - by * 2, Math.min(15, H * 0.2));
   sc.fillStyle = rgba(cat.tint, 0.55);
   sc.fill();
-  sc.fillStyle = '#17150F';
-  paint(sc);
+  sc.fillStyle = '#0E0C08';
+  paint(sc, true);
 
   var mask = document.createElement('canvas');
   mask.width = W;
   mask.height = H;
   var mc = mask.getContext('2d', { willReadFrequently: true });
   mc.fillStyle = '#fff';
-  paint(mc);
+  paint(mc, true);
   var px = mc.getImageData(0, 0, W, H).data;
 
   var cell = Math.max(CFG.CELL_MIN, fs / 24);
@@ -745,11 +758,15 @@ var audio = {
    八、遊戲狀態與鏡頭
    ========================================================= */
 var state = null;
+var paused = false;
 var camY = 0, camTarget = 0;
 var camX = 0, camXTarget = 0;
 var camZoom = 1, camZoomTarget = 1;
 var lastTime = 0, acc = 0;
 var STEP = 1000 / 60;
+
+/* 旋轉控制帶位置：'right' 或 'left' */
+var rotSide = 'right';
 
 var elScore = document.getElementById('score');
 var elBestScore = document.getElementById('best-score');
@@ -852,6 +869,10 @@ function resetGame() {
       return { key: c.key, name: c.name, color: c.color, score: 0 };
     })
   };
+
+  paused = false;
+  var pBtn = document.getElementById('btn-pause');
+  if (pBtn) pBtn.textContent = '暫停';
 
   platformBodies = [];
   buildPlatform();
@@ -973,12 +994,22 @@ var pointers = new Map();
 var keys = new Set();
 
 function onPointerDown(e) {
+  if (paused) return;
   var W = view.w, H = view.h;
   var x = e.clientX, y = e.clientY;
   var mode = null;
 
-  if (y > H * VIEW.bandTop) mode = 'move';
-  else if (x > W * (1 - VIEW.rotWidth) && y > H * VIEW.rotTop && y < H * VIEW.bandTop) mode = 'rotate';
+  if (y > H * VIEW.bandTop) {
+    mode = 'move';
+  } else {
+    var inRot;
+    if (rotSide === 'right') {
+      inRot = (x > W * (1 - VIEW.rotWidth) && y > H * VIEW.rotTop && y < H * VIEW.bandTop);
+    } else {
+      inRot = (x < W * VIEW.rotWidth && y > H * VIEW.rotTop && y < H * VIEW.bandTop);
+    }
+    if (inRot) mode = 'rotate';
+  }
   if (!mode) return;
 
   e.preventDefault();
@@ -997,6 +1028,8 @@ function onPointerMove(e) {
   var x = e.clientX, y = e.clientY;
   var dx = x - p.x, dy = y - p.y;
   p.x = x; p.y = y;
+
+  if (paused) return;
 
   var cur = state && state.current;
   if (!cur || cur.released) return;
@@ -1028,7 +1061,7 @@ window.addEventListener('keydown', function (e) {
   var k = e.key;
   if (k === 'ArrowLeft' || k === 'ArrowRight' || k === 'ArrowUp' || k === 'ArrowDown' || k === ' ') e.preventDefault();
   keys.add(k);
-  if (state && state.current && (k === 'ArrowUp' || k === 'ArrowDown')) audio.tick();
+  if (!paused && state && state.current && (k === 'ArrowUp' || k === 'ArrowDown')) audio.tick();
   audio.ensure();
 });
 window.addEventListener('keyup', function (e) { keys.delete(e.key); });
@@ -1145,9 +1178,9 @@ function tick(now) {
   lastTime = now;
   var dt = dtMs / 1000;
 
-  if (state && (state.phase === 'playing' || state.phase === 'ending')) {
+  if (state && state.phase === 'playing' && !paused) {
     state.time += dt;
-    if (state.phase === 'playing') updateInput(dt);
+    updateInput(dt);
 
     acc += dtMs;
     var n = 0;
@@ -1158,11 +1191,23 @@ function tick(now) {
     }
     if (n === 4) acc = 0;
 
-    if (state.phase === 'playing') afterPhysics(dt);
-    else afterEnding(dt);
+    afterPhysics(dt);
+  } else if (state && state.phase === 'ending') {
+    state.time += dt;
+
+    acc += dtMs;
+    var n2 = 0;
+    while (acc >= STEP && n2 < 4) {
+      stepPhysics(STEP);
+      acc -= STEP;
+      n2++;
+    }
+    if (n2 === 4) acc = 0;
+
+    afterEnding(dt);
   }
 
-  updateCamera(dt);
+  if (!paused) updateCamera(dt);
   render();
 }
 
@@ -1317,32 +1362,52 @@ function drawZones(W, H) {
   ctx.stroke();
   ctx.setLineDash([]);
 
-  ctx.fillStyle = 'rgba(23,21,15,0.3)';
-  ctx.font = '300 ' + Math.round(H * 0.0135) + 'px ' + CFG.FONT_FAMILY;
+  ctx.fillStyle = 'rgba(23,21,15,1)';
+  ctx.font = '500 ' + Math.round(H * 0.023) + 'px ' + CFG.FONT_FAMILY;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText('←  左右滑動：移動詞語  →', W * 0.4, bandTop + (H - bandTop) * 0.56);
-
-  var rx = W * (1 - VIEW.rotWidth);
+  
   var ry0 = H * VIEW.rotTop;
   var ry1 = bandTop;
+  var rw = W * VIEW.rotWidth;
+  var rx = rotSide === 'right' ? W - rw : 0;
+
   ctx.fillStyle = 'rgba(23,21,15,0.018)';
-  ctx.fillRect(rx, ry0, W - rx, ry1 - ry0);
+  ctx.fillRect(rx, ry0, rw, ry1 - ry0);
+
+  var lineX = rotSide === 'right' ? rx + 0.5 : rx + rw - 0.5;
   ctx.setLineDash([6, 7]);
   ctx.strokeStyle = 'rgba(23,21,15,0.14)';
   ctx.beginPath();
-  ctx.moveTo(rx + 0.5, ry0);
-  ctx.lineTo(rx + 0.5, ry1);
+  ctx.moveTo(lineX, ry0);
+  ctx.lineTo(lineX, ry1);
   ctx.stroke();
   ctx.setLineDash([]);
 
   ctx.save();
-  ctx.translate(rx + (W - rx) / 2, (ry0 + ry1) / 2);
+  ctx.translate(rx + rw / 2, (ry0 + ry1) / 2);
   ctx.rotate(-Math.PI / 2);
-  ctx.fillStyle = 'rgba(23,21,15,0.28)';
+  ctx.fillStyle = 'rgba(23,21,15,1)';
+  ctx.font = '500 ' + Math.round(H * 0.023) + 'px ' + CFG.FONT_FAMILY;
   ctx.fillText('▲  上下旋轉  ▼', 0, 0);
   ctx.restore();
 
+  ctx.restore();
+}
+
+function drawPauseOverlay(W, H) {
+  ctx.save();
+  ctx.fillStyle = 'rgba(244,241,234,0.55)';
+  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = 'rgba(23,21,15,0.55)';
+  ctx.font = '200 ' + Math.round(H * 0.028) + 'px ' + CFG.FONT_FAMILY;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('已暫停', W / 2, H * 0.48);
+  ctx.font = '300 ' + Math.round(H * 0.012) + 'px ' + CFG.FONT_FAMILY;
+  ctx.fillStyle = 'rgba(23,21,15,0.38)';
+  ctx.fillText('點右上角「繼續」回到遊戲', W / 2, H * 0.48 + Math.round(H * 0.038));
   ctx.restore();
 }
 
@@ -1364,6 +1429,8 @@ function render() {
 
   drawRuler(W, H);
   if (!state || state.phase === 'playing') drawZones(W, H);
+
+  if (paused) drawPauseOverlay(W, H);
 }
 
 /* =========================================================
@@ -1509,7 +1576,6 @@ var DIM_NAMES = ['地位名聲', '健康體魄', '金錢財富', '人際相處',
 
 function V(title, body) { return { title: title, body: body }; }
 
-/* 單項極端高（≥8 且占 ≥40%，且無低分） */
 var HIGH_EXTREME = [
   V('名聲教教主', '名聲跟權力對你來說是氧氣，其他方面？那些是給凡人準備的。你大概連做夢都在練自我介紹。'),
   V('肌肉至上主義者', '你把身體練成了武器，其他方面不過是順便活著的證明。你的墓誌銘大概會刻上你的體脂率。'),
@@ -1518,7 +1584,6 @@ var HIGH_EXTREME = [
   V('孤狼中的孤狼', '自我和成長被你點到滿，其他方面像是被流放。你不需要世界，你只需要自己一個人的宇宙。')
 ];
 
-/* 單項溫和高（≥5 且占 ≥30%，且無低分） */
 var HIGH_MILD = [
   V('名片收集狂', '名聲和權力是你最在意的東西，其他方面像是陪襯。你要的不是被喜歡，是被仰頭看。這很累，但你說值得。'),
   V('健身房釘子戶', '你把身體當成最重要的資產在經營，其他方面不是不在乎，是排後頭。你的人生清單上，第一項是「活著」。'),
@@ -1527,7 +1592,6 @@ var HIGH_MILD = [
   V('自我中心藝術家', '自主和成長是你最看重的東西，你不需要別人懂，你只需要自己認。別人說你孤僻，你說這是風格。')
 ];
 
-/* 單項極端低（=0） */
 var LOW_EXTREME = [
   V('無名之輩', '名聲這塊你直接歸零，好像從來沒想過要讓別人記住你。這不是謙虛，這是隱身術。'),
   V('行走的待機模式', '身體這塊你交了白卷。你不是不努力，你把所有體力都花在「不想動」這件大事上了。'),
@@ -1536,7 +1600,6 @@ var LOW_EXTREME = [
   V('沒有自己這個人', '自我這塊你是零。你的人生像是一本由別人代筆的傳記，只是筆跡換了又換。')
 ];
 
-/* 單項溫和低（≤1） */
 var LOW_MILD = [
   V('邊緣人', '其他方面都不錯，就是名聲那一格空著。你好像不太在乎別人怎麼看你。這叫灑脫，也叫放棄治療。'),
   V('一日球迷', '其他方面做得再好，身體這一塊是空的。你不是不努力，是忘了照顧自己。你的身體大概已經在寫辭職信了。'),
@@ -1545,7 +1608,6 @@ var LOW_MILD = [
   V('隨波逐流', '其他方面都穩，唯獨「自己」那一塊是空的。你的人生看起來是別人幫你選的，而且你好像也沒什麼意見。')
 ];
 
-/* 一高一低：20 種獨立身份（key = 高維-低維） */
 var HIGH_LOW = {
   '0-1': V('空殼名人', '名聲響亮，身體卻早就發出了抗議。你把自己當成品牌在經營，只是這個品牌快要過保了。'),
   '0-2': V('清高的名人', '名聲很大，錢包很小。你大概覺得談錢俗氣，但房租不這麼認為。'),
@@ -1569,7 +1631,6 @@ var HIGH_LOW = {
   '4-3': V('自給自足的孤狼', '你不需要別人懂你，你只需要自己懂自己。你的人生很完整，只是很安靜。')
 };
 
-/* 雙高基礎（用於雙高與「缺 X」組合） */
 var BASE_HIGH = {
   '0-1': ['名利雙修者', '名聲和身體都在高處，其他方面像是臨時湊的。你既想要面子，也不肯虧待自己。貪心，但有效。'],
   '0-2': ['上流社會預備役', '名聲和財富彼此加持，其他方面不必多言。你的人生是給別人看的，而你剛好也很享受被看。'],
@@ -1583,7 +1644,6 @@ var BASE_HIGH = {
   '3-4': ['獨立社交家', '人緣和自我同時在線，你既能一個人待著，也能熱熱鬧鬧地活。你大概是那種可以一個人吃火鍋，也可以帶一桌人吃燒烤的人。']
 };
 
-/* 缺失維度的一句話調侃（供「缺 X」組合拼接） */
 var MISS_TAIL = {
   0: '名聲這塊你是空的，名字大概只出現在身分證上。',
   1: '體魄這塊你是空的，身體大概已經在寫辭職信了。',
@@ -1592,7 +1652,6 @@ var MISS_TAIL = {
   4: '自我這塊你是空的，你大概也不太確定「自己」應該長什麼樣。'
 };
 
-/* 三高（key 為排序後的三維） */
 var THREE_HIGH = {
   '0-1-2': V('世俗三冠王', '名聲、身體、財富，一個都沒落下，其他方面還在路上。你的人生是別人羨慕的標準答案，只是答案背面還有空白。'),
   '0-1-3': V('陽光貴族', '有名有身體還有人緣，你走到哪都是焦點，只是焦點之外還有兩個位置沒坐滿。'),
@@ -1606,7 +1665,6 @@ var THREE_HIGH = {
   '2-3-4': V('自由的富人', '錢、朋友、自我三項俱全。你不需要名聲，也不需要證明體力，你只需要享受。')
 };
 
-/* 雙低（key 為排序後的兩維） */
 var LOW_LOW = {
   '0-1': V('半隱身的人', '不在乎名聲，也不顧身體。你把力氣花在別的地方了，雖然那個「別的地方」可能也還沒找到。'),
   '0-2': V('清白的窮人', '不在乎名也不在乎錢，靠健康、朋友和自我活著。這是一種很輕的活法，輕到連房租都付不起。'),
@@ -1620,7 +1678,6 @@ var LOW_LOW = {
   '3-4': V('成功但孤獨', '財富、健康、名聲都在，就是沒朋友沒自己。你站得很高，也很安靜。你的成功像一座沒有訪客的豪宅。')
 };
 
-/* 三低（key 為排序後的三維） */
 var THREE_LOW = {
   '0-1-2': V('清心寡慾修行者', '名、身、錢三空，剩下朋友和自我撐著。你的人生過得很省，連慾望都很省。'),
   '0-1-3': V('三無隱士', '無名、無力、無友，但你還在。這不是堅強，這是硬撐。'),
@@ -1652,7 +1709,6 @@ function buildVerdict(dims, total) {
   var fulls = s.filter(function (v) { return v === 10; }).length;
   var lowCount = lowIdx.length;
 
-  /* ── 總分層 ── */
   if (total === 0) return V('人生離線中', '五個數字全是零。你不是偏科，你是根本沒來上課。這張紙乾淨到讓人懷疑你是不是走錯遊戲了。');
   if (total === 1) return V('單點開竅', '五件事裡只有一件讓你動了一下，其他四件大概連候補都不是。你的人生像一台只跑得動一個程式的電腦，而且那個程式還是計算機。');
   if (total === 2) return V('剛睜眼', '勉強醒了，但只醒了一隻眼。你有想做的事，只是「想」的次數遠多於「做」。這不叫探索，這叫賴床。');
@@ -1660,7 +1716,6 @@ function buildVerdict(dims, total) {
   if (total <= 6) return V('半吊子', '一半在狀態內，一半在狀態外。你的人生像打了半場好球，但忘了還有下半場。');
   if (total <= 8) return V('還在找方向盤', '有一兩件事做得還可以，其他角落一片模糊。你不是在找節奏，你是在等節奏自己來找你。可惜它通常不會，而且它也沒有你的電話。');
 
-  /* ── 特殊成就 ── */
   if (fulls === 5) return V('五邊形完全體', '五個方面全部拉滿，沒有任何死角。這種人通常只出現在勵志書的封面，而你居然在遊戲裡遇到了。快去買彩票。');
   if (fulls === 4) return V('四角神獸', '四根柱子戳到頂，剩下一根在旁邊喘氣。你離完美只差一個「再努力一下」，而那個「一下」你大概已經知道在哪裡了。');
   if (fulls === 3) return V('三面神人', '三面神明同時降臨，另外兩面還在地上。你的高光時刻很明顯，只是有點集中。');
@@ -1673,24 +1728,18 @@ function buildVerdict(dims, total) {
   if (total >= 30 && range >= 4) return V('高分多面手', '分數很高，但結構歪歪斜斜。你不是靠均衡，是靠反應快。你的人生像一場即興演出，沒有彩排，但效果還不錯。');
   if (fulls === 2 && min >= 3 && total >= 25) return V('雙滿分異類', '兩個滿分同時出現，其他三個卻沒跟上。你的人生有兩處煙火特別燦爛，其他地方的觀眾都還沒進場。');
 
-  /* ── 單項極端高（無低） ── */
   if (extremeIdx.length === 1 && lowCount === 0) return HIGH_EXTREME[extremeIdx[0]];
 
-  /* ── 一高一低：20 種獨立身份 ── */
   if (superIdx.length === 1 && lowIdx.length === 1) {
     return HIGH_LOW[superIdx[0] + '-' + lowIdx[0]];
   }
 
-  /* ── 單項溫和高（無低） ── */
   if (superIdx.length === 1 && lowIdx.length === 0) return HIGH_MILD[superIdx[0]];
 
-  /* ── 單項極端低 ── */
   if (zeroIdx.length === 1 && superIdx.length === 0 && max >= 4) return LOW_EXTREME[zeroIdx[0]];
 
-  /* ── 單項溫和低 ── */
   if (lowIdx.length === 1 && superIdx.length === 0 && max >= 4) return LOW_MILD[lowIdx[0]];
 
-  /* ── 三高 ── */
   if (highIdx.length >= 3) {
     var top3 = highIdx.slice().sort(function (a, b) { return s[b] - s[a]; }).slice(0, 3).sort(function (a, b) { return a - b; });
     var sum3 = s[top3[0]] + s[top3[1]] + s[top3[2]];
@@ -1699,7 +1748,6 @@ function buildVerdict(dims, total) {
     }
   }
 
-  /* ── 雙高（含缺一 / 缺二 的組合） ── */
   if (highIdx.length >= 2) {
     var top2 = highIdx.slice().sort(function (a, b) { return s[b] - s[a]; }).slice(0, 2).sort(function (a, b) { return a - b; });
     var sum2 = s[top2[0]] + s[top2[1]];
@@ -1718,7 +1766,6 @@ function buildVerdict(dims, total) {
     }
   }
 
-  /* ── 三低 / 四低 ── */
   if (lowIdx.length >= 3 && superIdx.length === 0 && max >= 4) {
     if (lowIdx.length === 3) {
       return THREE_LOW[lowIdx.slice().sort(function (a, b) { return a - b; }).join('-')];
@@ -1726,24 +1773,20 @@ function buildVerdict(dims, total) {
     return V('空心人', '大部分方面都是空的，只有一兩個角落還亮著。你的人生還在等一個開關，而那個人大概是你自己。');
   }
 
-  /* ── 雙低 ── */
   if (lowIdx.length === 2 && superIdx.length === 0 && max >= 4) {
     return LOW_LOW[Math.min(lowIdx[0], lowIdx[1]) + '-' + Math.max(lowIdx[0], lowIdx[1])];
   }
 
-  /* ── 全 5 分彩蛋 ── */
   if (s.every(function (v) { return v === 5; })) {
     return V('中庸之道', '五個方面全是 5 分。這不是運氣，這是處世哲學。你的人生沒有高峰，也沒有低谷，只有一條平穩的直線。');
   }
 
-  /* ── 五項接近 ── */
   if (range <= 2 && total >= 9) {
     if (avg < 2.5) return V('均貧美學家', '五個方面都是矮的，但矮得很整齊。你不是偏科，你是全面還沒開始。至少你很整齊。');
     if (avg < 5.5) return V('五邊形練習生', '五個方面穩穩拿到了分數，沒有特別突出，也沒有明顯短板。你的人生正在施工中，請耐心等候。');
     return V('五邊形大師', '五個方面都到了高位，每個角都撐得住。你的人生，是一張精準的雷達圖，連數學老師看了都會鼓掌。');
   }
 
-  /* ── 奇偶彩蛋 ── */
   if (s.every(function (v) { return v % 2 === 0; })) {
     return V('強迫症美學家', '五個分數全是偶數。這不是巧合，這是你的內心在偷偷排隊。你的人生需要對稱，連數字都要成雙。');
   }
@@ -1751,7 +1794,6 @@ function buildVerdict(dims, total) {
     return V('不對稱美學家', '五個分數全是奇數。你的人生拒絕中庸，連數字都要站得有點偏。');
   }
 
-  /* ── 兜底 ── */
   if (total >= 25) return V('多面手', '分數很高，但結構歪歪斜斜。你不是靠均衡，是靠反應快。你的人生像一場即興演出，沒有彩排，但效果還不錯。');
   if (total >= 15) return V('走鋼索的人', '在五股力量之間來回調整，每一步都走得驚心動魄。你的人生是一場持續的走鋼索，而且你還沒掉下來。');
   return V('隨緣型人生拼貼者', '有高有低，有歪有正。你的人生不好看，但很真實。不是設計出來的，是活出來的，而且活得還算自在。');
@@ -1788,23 +1830,73 @@ function showResult() {
   }).join('');
 
   var shareBtn = document.getElementById('btn-share');
-  shareBtn.textContent = '分享這座塔';
+  shareBtn.textContent = '分享個人生';
   shareBtn.disabled = false;
 
   document.getElementById('layer-over').classList.remove('hidden');
 }
 
 /* =========================================================
-   十三之二、分享
+   十三之二、分享（結果頁截圖 + 網站連結 + IG 帳號）
    ========================================================= */
-var toastEl = document.getElementById('toast');
-var toastTimer = 0;
 
-function showToast(msg) {
-  toastEl.textContent = msg;
-  toastEl.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 1900);
+/* 取得當前網站網址（去掉查詢參數與 hash，保持乾淨） */
+function getSiteURL() {
+  try {
+    return location.origin + location.pathname;
+  } catch (e) {
+    return '';
+  }
+}
+
+/* 預載 html2canvas（若 CDN 已在 head 載入，直接回傳） */
+function ensureHtml2Canvas() {
+  return new Promise(function (resolve, reject) {
+    if (window.html2canvas) { resolve(window.html2canvas); return; }
+    var s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
+    s.onload = function () { resolve(window.html2canvas); };
+    s.onerror = function () { reject(new Error('html2canvas load failed')); };
+    document.head.appendChild(s);
+  });
+}
+
+/* 截取結果卡片（隱藏按鈕區、暫時移除卡片高度限制，保持完整內容） */
+function captureResultCard() {
+  return ensureHtml2Canvas().then(function (h2c) {
+    var card = document.querySelector('#layer-over .card');
+    if (!card) return null;
+
+    var actions = card.querySelector('.actions');
+    var oldActionsDisplay = actions ? actions.style.display : null;
+    if (actions) actions.style.display = 'none';
+
+    var oldMaxH = card.style.maxHeight;
+    var oldOverflow = card.style.overflow;
+    var oldShadow = card.style.boxShadow;
+    card.style.maxHeight = 'none';
+    card.style.overflow = 'visible';
+    card.style.boxShadow = 'none';
+
+    return h2c(card, {
+      backgroundColor: '#FBF9F4',
+      scale: 2,
+      useCORS: true,
+      logging: false
+    }).then(function (canvas) {
+      if (actions) actions.style.display = oldActionsDisplay || '';
+      card.style.maxHeight = oldMaxH;
+      card.style.overflow = oldOverflow;
+      card.style.boxShadow = oldShadow;
+      return canvas.toDataURL('image/png');
+    }).catch(function () {
+      if (actions) actions.style.display = oldActionsDisplay || '';
+      card.style.maxHeight = oldMaxH;
+      card.style.overflow = oldOverflow;
+      card.style.boxShadow = oldShadow;
+      return null;
+    });
+  }).catch(function () { return null; });
 }
 
 function dataURLtoBlob(dataURL) {
@@ -1816,67 +1908,80 @@ function dataURLtoBlob(dataURL) {
   return new Blob([arr], { type: mime });
 }
 
+/* 分享文字：成績 → 網站連結 → IG 帳號（各自獨立一行） */
 function buildShareText() {
   if (!state) return '滿級人類';
   var v = buildVerdict(state.dims, state.total);
-  return '我在「滿級人類」堆了 ' + state.total + ' 分，獲得了【' + v.title + '】的稱號。最高紀錄 ' + bestScore + ' 分，來挑戰看看吧！';
+  var parts = [];
+  parts.push('我在「滿級人類」堆了 ' + state.total + ' 分，獲得了【' + v.title + '】的稱號。最高紀錄 ' + bestScore + ' 分，來挑戰看看吧！');
+  var url = getSiteURL();
+  if (url) parts.push(url);
+  parts.push(IG_HANDLE);
+  return parts.join('\n\n');
 }
 
-function downloadThumb() {
-  if (!state || !state.thumbDataURL) return false;
+function downloadImage(dataURL) {
   try {
     var a = document.createElement('a');
-    a.href = state.thumbDataURL;
-    a.download = '字塔-' + state.total + '分.png';
+    a.href = dataURL;
+    a.download = '滿級人類-' + (state ? state.total : 0) + '分.png';
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
-    return true;
+    showToast('已儲存結果圖片');
   } catch (e) {
-    return false;
+    showToast('儲存失敗，請手動截圖');
   }
 }
 
 function shareResult() {
-  var text = buildShareText();
-  var blob = null;
-  try { if (state && state.thumbDataURL) blob = dataURLtoBlob(state.thumbDataURL); } catch (e) { blob = null; }
+  var shareBtn = document.getElementById('btn-share');
+  var originalText = shareBtn.textContent;
+  shareBtn.disabled = true;
+  shareBtn.textContent = '準備分享⋯⋯';
 
-  var file = null;
-  if (blob && typeof File === 'function') {
-    try { file = new File([blob], 'zita.png', { type: 'image/png' }); } catch (e) { file = null; }
-  }
+  captureResultCard().then(function (dataURL) {
+    shareBtn.disabled = false;
+    shareBtn.textContent = originalText;
 
-  if (navigator.share) {
-    var payload;
-    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-      payload = { files: [file], text: text, title: '滿級人類' };
-    } else {
-      payload = { text: text, title: '滿級人類' };
+    var text = buildShareText();
+    var blob = null;
+    try { if (dataURL) blob = dataURLtoBlob(dataURL); } catch (e) { blob = null; }
+
+    var file = null;
+    if (blob && typeof File === 'function') {
+      try { file = new File([blob], 'manji-renlei.png', { type: 'image/png' }); } catch (e) { file = null; }
     }
-    navigator.share(payload).catch(function (err) {
-      if (!err || err.name !== 'AbortError') fallbackShare(text, blob);
-    });
-    return;
-  }
-  fallbackShare(text, blob);
+
+    if (navigator.share) {
+      var payload;
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        payload = { files: [file], text: text, title: '滿級人類' };
+      } else {
+        payload = { text: text, title: '滿級人類' };
+      }
+      navigator.share(payload).catch(function (err) {
+        if (!err || err.name !== 'AbortError') fallbackShare(text, dataURL);
+      });
+      return;
+    }
+    fallbackShare(text, dataURL);
+  });
 }
 
-function fallbackShare(text, blob) {
+function fallbackShare(text, dataURL) {
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).then(function () {
-      showToast('已複製分享文字');
+      if (dataURL) downloadImage(dataURL);
+      else showToast('已複製分享文字');
     }).catch(function () {
-      if (downloadThumb()) showToast('已儲存塔的圖片');
-      else showToast('長按圖片即可儲存');
+      if (dataURL) downloadImage(dataURL);
+      else showToast('複製失敗，請手動截圖');
     });
     return;
   }
-  if (downloadThumb()) {
-    showToast('已儲存塔的圖片');
-  } else {
-    showToast('此瀏覽器不支援快速分享');
-  }
+  if (dataURL) downloadImage(dataURL);
+  else showToast('此瀏覽器不支援快速分享');
 }
 
 /* =========================================================
@@ -1900,16 +2005,33 @@ function closeAdAndRestart() {
    ========================================================= */
 function bindUI() {
   var btnMute = document.getElementById('btn-mute');
+  var btnFlip = document.getElementById('btn-flip');
+  var btnPause = document.getElementById('btn-pause');
 
   var igLinks = document.querySelectorAll('a.ig-link');
   for (var i = 0; i < igLinks.length; i++) {
     igLinks[i].href = IG_URL;
   }
 
+  /* 音效開關 */
   btnMute.addEventListener('click', function () {
     audio.muted = !audio.muted;
     btnMute.textContent = '音效：' + (audio.muted ? '關' : '開');
     if (!audio.muted) audio.ensure();
+  });
+
+  /* 旋轉控制帶左右切換 */
+  btnFlip.addEventListener('click', function () {
+    rotSide = rotSide === 'right' ? 'left' : 'right';
+    btnFlip.textContent = '旋轉：' + (rotSide === 'right' ? '右' : '左');
+  });
+
+  /* 暫停 / 繼續 */
+  btnPause.addEventListener('click', function () {
+    if (!state || state.phase !== 'playing') return;
+    paused = !paused;
+    btnPause.textContent = paused ? '繼續' : '暫停';
+    if (!paused) lastTime = 0;
   });
 
   document.getElementById('btn-start').addEventListener('click', function () {
@@ -1971,6 +2093,10 @@ function boot() {
     camZoom = camZoomTarget = calcTargetZoom();
     camY = camTarget = camTargetY();
     warmupSpecs();
+
+    /* 背景預載 html2canvas，避免第一次分享時卡頓 */
+    setTimeout(function () { ensureHtml2Canvas(); }, 1800);
+
     requestAnimationFrame(tick);
   });
 }
