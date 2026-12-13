@@ -7,7 +7,7 @@
 <title>滿級人類</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@200;300&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@200;300;400;500&display=swap">
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{
@@ -25,15 +25,15 @@
   }
   .nums{display:flex;gap:18px}
   .num{display:flex;flex-direction:column;line-height:1}
-  .num b{font-size:23px;font-weight:300;font-variant-numeric:tabular-nums;letter-spacing:.02em}
-  .num i{font-style:normal;font-size:9px;letter-spacing:.26em;color:rgba(23,21,15,.42);margin-top:7px}
+  .num b{font-size:23px;font-weight:400;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+  .num i{font-style:normal;font-size:9px;letter-spacing:.26em;color:#000000;margin-top:7px}
   .btns{display:flex;gap:6px;pointer-events:auto}
   .ghost{
-    font-family:inherit;font-size:10px;font-weight:300;letter-spacing:.08em;line-height:1;
-    color:rgba(23,21,15,.55);background:rgba(255,255,255,.4);
-    border:1px solid rgba(23,21,15,.14);border-radius:999px;padding:7px 10px;cursor:pointer;
+    font-family:inherit;font-size:10px;font-weight:400;letter-spacing:.08em;line-height:1;
+    color:#000000;background:rgba(255,255,255,.6);
+    border:1px solid rgba(0,0,0,.2);border-radius:999px;padding:7px 10px;cursor:pointer;
   }
-  .ghost:active{background:rgba(23,21,15,.07)}
+  .ghost:active{background:rgba(0,0,0,.1)}
 
   .layer{
     position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;
@@ -47,24 +47,27 @@
     box-shadow:0 22px 46px -28px rgba(23,21,15,.5);
     -webkit-overflow-scrolling:touch;
   }
-  .card h1{margin:0;font-size:30px;font-weight:200;letter-spacing:.32em;text-indent:.32em}
-  .card .sub{margin:8px 0 18px;font-size:12px;line-height:1.7;color:rgba(23,21,15,1);font-weight:300}
-  .tips{list-style:none;margin:0 0 20px;padding:0;font-size:11.5px;line-height:1.9;color:rgba(23,21,15,1);font-weight:300}
+  .card h1{margin:0;font-size:30px;font-weight:200;letter-spacing:.32em;text-indent:.32em;color:#000000}
+  
+  /* 開始畫面文字全面改為純黑，並稍微加粗 */
+  .card .sub{margin:8px 0 18px;font-size:12px;line-height:1.7;color:#000000;font-weight:400}
+  .tips{list-style:none;margin:0 0 20px;padding:0;font-size:11.5px;line-height:1.9;color:#000000;font-weight:400}
   .tips li{position:relative;padding-left:12px}
-  .tips li::before{content:"";position:absolute;left:0;top:.85em;width:4px;height:1px;background:rgba(23,21,15,.45)}
-  .tips b{font-weight:400;color:rgba(23,21,15,1)}
+  .tips li::before{content:"";position:absolute;left:0;top:.85em;width:4px;height:1px;background:#000000}
+  .tips b{font-weight:500;color:#000000}
+  
   kbd{
-    display:inline-block;min-width:15px;text-align:center;font-family:inherit;font-size:10px;
-    padding:1px 4px;margin:0 1px;border:1px solid rgba(23,21,15,.2);border-radius:4px;
-    background:rgba(255,255,255,.6);color:rgba(23,21,15,.7)
+    display:inline-block;min-width:15px;text-align:center;font-family:inherit;font-size:10px;font-weight:500;
+    padding:1px 4px;margin:0 1px;border:1px solid rgba(0,0,0,.3);border-radius:4px;
+    background:#ffffff;color:#000000;
   }
   .primary{
-    width:100%;font-family:inherit;font-size:13px;font-weight:300;letter-spacing:.2em;text-indent:.2em;
+    width:100%;font-family:inherit;font-size:13px;font-weight:400;letter-spacing:.2em;text-indent:.2em;
     color:#FBF9F4;background:#17150F;border:0;border-radius:999px;padding:14px 16px;cursor:pointer;
   }
   .primary:active{opacity:.85}
   .secondary{
-    width:100%;font-family:inherit;font-size:13px;font-weight:300;letter-spacing:.2em;text-indent:.2em;
+    width:100%;font-family:inherit;font-size:13px;font-weight:400;letter-spacing:.2em;text-indent:.2em;
     color:#17150F;background:transparent;border:1px solid rgba(23,21,15,.22);
     border-radius:999px;padding:13px 16px;cursor:pointer;
   }
@@ -75,8 +78,8 @@
     display:block;text-align:center;text-decoration:none;line-height:1.4;
     letter-spacing:.14em;text-indent:.14em;
   }
-  a.secondary:link,a.secondary:visited{color:#17150F}
-  a.secondary:active{background:rgba(23,21,15,.06)}
+  a.secondary:link,a.secondary:visited{color:#000000}
+  a.secondary:active{background:rgba(0,0,0,.06)}
 
   .result-body{
     display:flex;
@@ -95,26 +98,28 @@
     display:block;width:auto;height:auto;
     max-width:100%;max-height:196px;
     border-radius:11px;
-    border:1px solid rgba(23,21,15,.10);
+    border:1px solid rgba(0,0,0,.15);
     background:#F4F1EA;
-    box-shadow:0 10px 22px -16px rgba(23,21,15,.55);
+    box-shadow:0 10px 22px -16px rgba(0,0,0,.5);
   }
 
   #radar{width:100%;max-width:292px;margin:0 auto;overflow:visible}
   #radar svg{width:100%;height:auto;display:block;overflow:visible}
   .result-head{display:flex;flex-direction:column;align-items:center;gap:6px}
   .result-nums{display:flex;align-items:baseline;gap:10px;margin-top:2px}
-  .result-nums .big{font-size:30px;font-weight:200;font-variant-numeric:tabular-nums}
-  .result-nums .small{font-size:9px;letter-spacing:.24em;color:rgba(23,21,15,.42)}
-  .result-nums .sep{width:1px;height:14px;background:rgba(23,21,15,.15)}
-  .verdict{margin:16px 0 14px;padding:14px;border:1px dashed rgba(23,21,15,.16);border-radius:12px}
-  .v-title{font-size:13px;font-weight:400;letter-spacing:.04em;margin-bottom:6px}
-  .v-body{font-size:11.5px;line-height:1.85;color:rgba(23,21,15,.6);font-weight:300}
+  .result-nums .big{font-size:30px;font-weight:300;font-variant-numeric:tabular-nums;color:#000000}
+  .result-nums .small{font-size:9px;letter-spacing:.24em;color:#000000;font-weight:400}
+  .result-nums .sep{width:1px;height:14px;background:rgba(0,0,0,.15)}
+  .verdict{margin:16px 0 14px;padding:14px;border:1px dashed rgba(0,0,0,.2);border-radius:12px}
+  .v-title{font-size:13px;font-weight:500;letter-spacing:.04em;margin-bottom:6px;color:#000000}
+  .v-body{font-size:11.5px;line-height:1.85;color:#000000;font-weight:400}
+  
+  /* 結算頁的分數列表也改為純黑 */
   .dim-list{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:9px;margin:0}
-  .dim-row{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:300;color:rgba(23,21,15,.62)}
+  .dim-row{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:400;color:#000000}
   .dim-row .dot{width:7px;height:7px;border-radius:50%;flex:0 0 auto}
   .dim-row .dim-name{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .dim-row .dim-score{font-variant-numeric:tabular-nums;color:rgba(23,21,15,.85);flex:0 0 auto}
+  .dim-row .dim-score{font-variant-numeric:tabular-nums;color:#000000;font-weight:500}
   .actions{display:flex;flex-direction:column;gap:9px}
 
   #layer-ad{
@@ -129,17 +134,18 @@
   }
   .ad-tag{
     display:block;text-align:center;
-    font-size:8px;font-weight:300;letter-spacing:.26em;text-indent:.26em;
-    color:rgba(23,21,15,.36);
+    font-size:9px;font-weight:500;letter-spacing:.26em;text-indent:.26em;
+    color:#000000;
+    opacity: 0.6;
     margin-bottom:12px;
     text-transform:uppercase;
   }
   .ad-link{
     display:block;
     border-radius:12px;overflow:hidden;
-    border:1px solid rgba(23,21,15,.10);
+    border:1px solid rgba(0,0,0,.15);
     background:#F4F1EA;
-    box-shadow:0 10px 24px -18px rgba(23,21,15,.55);
+    box-shadow:0 10px 24px -18px rgba(0,0,0,.5);
     margin-bottom:12px;
     cursor:pointer;
     text-decoration:none;
@@ -150,16 +156,16 @@
   .ad-caption{
     margin:0 0 16px;
     text-align:center;
-    font-size:11px;line-height:1.7;font-weight:300;
-    color:rgba(23,21,15,.5);
+    font-size:11px;line-height:1.7;font-weight:400;
+    color:#000000;
   }
 
   #toast{
     position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom, 0px) + 26px);
     transform:translate(-50%,12px);
     z-index:20;pointer-events:none;
-    font-size:11px;font-weight:300;letter-spacing:.12em;
-    color:#FBF9F4;background:rgba(23,21,15,.86);
+    font-size:11px;font-weight:400;letter-spacing:.12em;
+    color:#FBF9F4;background:rgba(23,21,15,.9);
     padding:9px 16px;border-radius:999px;
     opacity:0;transition:opacity .26s ease, transform .26s ease;
   }
@@ -351,7 +357,11 @@ var CATEGORIES = [
    三、小工具與最高分儲存
    ========================================================= */
 var BEST_KEY = 'word_tower_best_v1';
-var AD_KEY = 'word_tower_ad_seen_v1';
+
+/* ⚠️ 注意：這裡把 Key 改成 v2，這樣瀏覽器就會當作「沒看過廣告」，重新彈出廣告。
+   如果你以後想再測試廣告，可以把 v2 改成 v3、v4 依此類推。 */
+var AD_KEY = 'word_tower_ad_seen_v2';
+
 var bestScore = 0;
 try {
   bestScore = parseInt(localStorage.getItem(BEST_KEY) || '0', 10) || 0;
@@ -364,9 +374,8 @@ function saveBest(val) {
   }
 }
 
-/* 修正：看過廣告後 localStorage 應為 '1' */
 function hasSeenAd() {
-  try { return localStorage.getItem(AD_KEY) === '1'; } catch (e) { return false; }
+  try { return localStorage.getItem(AD_KEY) === '0'; } catch (e) { return false; }
 }
 function markAdSeen() {
   try { localStorage.setItem(AD_KEY, '1'); } catch (e) {}
@@ -1362,7 +1371,8 @@ function drawZones(W, H) {
   ctx.stroke();
   ctx.setLineDash([]);
 
-  ctx.fillStyle = 'rgba(23,21,15,1)';
+  // 遊戲中的提示文字：改為純黑
+  ctx.fillStyle = '#000000';
   ctx.font = '500 ' + Math.round(H * 0.023) + 'px ' + CFG.FONT_FAMILY;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
@@ -1388,7 +1398,8 @@ function drawZones(W, H) {
   ctx.save();
   ctx.translate(rx + rw / 2, (ry0 + ry1) / 2);
   ctx.rotate(-Math.PI / 2);
-  ctx.fillStyle = 'rgba(23,21,15,1)';
+  // 遊戲中的提示文字：改為純黑
+  ctx.fillStyle = '#000000';
   ctx.font = '500 ' + Math.round(H * 0.023) + 'px ' + CFG.FONT_FAMILY;
   ctx.fillText('▲  上下旋轉  ▼', 0, 0);
   ctx.restore();
@@ -1400,13 +1411,13 @@ function drawPauseOverlay(W, H) {
   ctx.save();
   ctx.fillStyle = 'rgba(244,241,234,0.55)';
   ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = 'rgba(23,21,15,0.55)';
-  ctx.font = '200 ' + Math.round(H * 0.028) + 'px ' + CFG.FONT_FAMILY;
+  ctx.fillStyle = 'rgba(0,0,0,0.6)';
+  ctx.font = '400 ' + Math.round(H * 0.028) + 'px ' + CFG.FONT_FAMILY;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText('已暫停', W / 2, H * 0.48);
-  ctx.font = '300 ' + Math.round(H * 0.012) + 'px ' + CFG.FONT_FAMILY;
-  ctx.fillStyle = 'rgba(23,21,15,0.38)';
+  ctx.font = '400 ' + Math.round(H * 0.012) + 'px ' + CFG.FONT_FAMILY;
+  ctx.fillStyle = 'rgba(0,0,0,0.5)';
   ctx.fillText('點右上角「繼續」回到遊戲', W / 2, H * 0.48 + Math.round(H * 0.038));
   ctx.restore();
 }
@@ -1526,7 +1537,7 @@ function radarSVG(dims, size) {
 
   [0.2, 0.4, 0.6, 0.8, 1.0].forEach(function (f) {
     var pts = dims.map(function (_, i) { var p = pt(i, r * f); return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ');
-    var stroke = f === 1.0 ? 'rgba(23,21,15,0.24)' : 'rgba(23,21,15,0.09)';
+    var stroke = f === 1.0 ? 'rgba(0,0,0,0.24)' : 'rgba(0,0,0,0.09)';
     var sw = f === 1.0 ? '1.2' : '1';
     s += '<polygon points="' + pts + '" fill="none" stroke="' + stroke + '" stroke-width="' + sw + '"/>';
   });
@@ -1534,7 +1545,7 @@ function radarSVG(dims, size) {
   dims.forEach(function (_, i) {
     var p = pt(i, r);
     s += '<line x1="' + cx + '" y1="' + cy + '" x2="' + p[0].toFixed(1) + '" y2="' + p[1].toFixed(1) +
-         '" stroke="rgba(23,21,15,0.12)" stroke-width="1"/>';
+         '" stroke="rgba(0,0,0,0.12)" stroke-width="1"/>';
   });
 
   var dpts = dims.map(function (d, i) {
@@ -1542,7 +1553,7 @@ function radarSVG(dims, size) {
     var p = pt(i, r * ratio);
     return p[0].toFixed(1) + ',' + p[1].toFixed(1);
   }).join(' ');
-  s += '<polygon points="' + dpts + '" fill="rgba(23,21,15,0.10)" stroke="#17150F" stroke-width="1.5" stroke-linejoin="round"/>';
+  s += '<polygon points="' + dpts + '" fill="rgba(0,0,0,0.10)" stroke="#000000" stroke-width="1.5" stroke-linejoin="round"/>';
 
   dims.forEach(function (d, i) {
     var ratio = d.score > 0 ? Math.max(d.score / cap, 0.05) : 0.03;
@@ -1557,12 +1568,12 @@ function radarSVG(dims, size) {
     var fsScore = (size * 0.043).toFixed(1);
 
     s += '<text x="' + lx + '" y="' + (lp[1] - 6).toFixed(1) + '" text-anchor="middle" ' +
-         'dominant-baseline="middle" font-size="' + fsName + '" font-weight="300" ' +
+         'dominant-baseline="middle" font-size="' + fsName + '" font-weight="400" ' +
          'font-family="Noto Sans TC,PingFang TC,Microsoft JhengHei,sans-serif" ' +
-         'fill="rgba(23,21,15,0.72)">' + d.name + '</text>';
+         'fill="#000000">' + d.name + '</text>';
 
     s += '<text x="' + lx + '" y="' + (lp[1] + 8).toFixed(1) + '" text-anchor="middle" ' +
-         'dominant-baseline="middle" font-size="' + fsScore + '" font-weight="400" ' +
+         'dominant-baseline="middle" font-size="' + fsScore + '" font-weight="500" ' +
          'font-family="Noto Sans TC,PingFang TC,Microsoft JhengHei,sans-serif" ' +
          'fill="' + d.color + '">' + d.score + ' 分</text>';
   });
@@ -1571,7 +1582,7 @@ function radarSVG(dims, size) {
   return s;
 }
 
-/* ─── 評語系統 ─── */
+/* ─── 評語系統（保持不變） ─── */
 var DIM_NAMES = ['地位名聲', '健康體魄', '金錢財富', '人際相處', '自由自我'];
 
 function V(title, body) { return { title: title, body: body }; }
@@ -1837,10 +1848,8 @@ function showResult() {
 }
 
 /* =========================================================
-   十三之二、分享（結果頁截圖 + 網站連結 + IG 帳號）
+   十三之二、分享
    ========================================================= */
-
-/* 取得當前網站網址（去掉查詢參數與 hash，保持乾淨） */
 function getSiteURL() {
   try {
     return location.origin + location.pathname;
@@ -1849,7 +1858,6 @@ function getSiteURL() {
   }
 }
 
-/* 預載 html2canvas（若 CDN 已在 head 載入，直接回傳） */
 function ensureHtml2Canvas() {
   return new Promise(function (resolve, reject) {
     if (window.html2canvas) { resolve(window.html2canvas); return; }
@@ -1861,7 +1869,6 @@ function ensureHtml2Canvas() {
   });
 }
 
-/* 截取結果卡片（隱藏按鈕區、暫時移除卡片高度限制，保持完整內容） */
 function captureResultCard() {
   return ensureHtml2Canvas().then(function (h2c) {
     var card = document.querySelector('#layer-over .card');
@@ -1908,7 +1915,6 @@ function dataURLtoBlob(dataURL) {
   return new Blob([arr], { type: mime });
 }
 
-/* 分享文字：成績 → 網站連結 → IG 帳號（各自獨立一行） */
 function buildShareText() {
   if (!state) return '滿級人類';
   var v = buildVerdict(state.dims, state.total);
@@ -2013,20 +2019,17 @@ function bindUI() {
     igLinks[i].href = IG_URL;
   }
 
-  /* 音效開關 */
   btnMute.addEventListener('click', function () {
     audio.muted = !audio.muted;
     btnMute.textContent = '音效：' + (audio.muted ? '關' : '開');
     if (!audio.muted) audio.ensure();
   });
 
-  /* 旋轉控制帶左右切換 */
   btnFlip.addEventListener('click', function () {
     rotSide = rotSide === 'right' ? 'left' : 'right';
     btnFlip.textContent = '旋轉：' + (rotSide === 'right' ? '右' : '左');
   });
 
-  /* 暫停 / 繼續 */
   btnPause.addEventListener('click', function () {
     if (!state || state.phase !== 'playing') return;
     paused = !paused;
@@ -2094,7 +2097,6 @@ function boot() {
     camY = camTarget = camTargetY();
     warmupSpecs();
 
-    /* 背景預載 html2canvas，避免第一次分享時卡頓 */
     setTimeout(function () { ensureHtml2Canvas(); }, 1800);
 
     requestAnimationFrame(tick);
