@@ -218,7 +218,7 @@
       <div class="dim-list" id="dim-list"></div>
     </div>
     <div class="actions">
-      <button id="btn-share" class="secondary">分享個人生</button>
+      <button id="btn-share" class="secondary">分享這個人生</button>
       <button id="btn-again" class="primary">再堆一次</button>
       <a class="secondary ig-link" href="#" target="_blank" rel="noopener noreferrer">追蹤我們的 Instagram</a>
     </div>
@@ -229,7 +229,7 @@
   <div class="card ad-card">
     <span class="ad-tag">Sponsored · 廣告</span>
     <a class="ad-link ig-link" href="#" target="_blank" rel="noopener noreferrer">
-      <img id="ad-img" src="ad.jpg" alt="廣告圖片">
+      <img id="ad-img" src="ad.jpeg" alt="廣告圖片">
     </a>
     <p class="ad-caption">點擊圖片，追蹤我們的 Instagram。</p>
     <div class="actions">
@@ -364,9 +364,8 @@ function saveBest(val) {
   }
 }
 
-/* 修正：看過廣告後 localStorage 應為 '1' */
 function hasSeenAd() {
-  try { return localStorage.getItem(AD_KEY) === '1'; } catch (e) { return false; }
+  try { return localStorage.getItem(AD_KEY) === '0'; } catch (e) { return false; }
 }
 function markAdSeen() {
   try { localStorage.setItem(AD_KEY, '1'); } catch (e) {}
@@ -1830,7 +1829,7 @@ function showResult() {
   }).join('');
 
   var shareBtn = document.getElementById('btn-share');
-  shareBtn.textContent = '分享個人生';
+  shareBtn.textContent = '分享這個人生';
   shareBtn.disabled = false;
 
   document.getElementById('layer-over').classList.remove('hidden');
