@@ -1,3 +1,4 @@
+```html
 <!doctype html>
 <html lang="zh-Hant">
 <head>
@@ -1875,6 +1876,18 @@ function showResult() {
    十三之二、分享（結果頁截圖 + 網站連結 + IG 帳號）
    ========================================================= */
 
+var toastTimer = null;
+function showToast(msg) {
+  var el = document.getElementById('toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () {
+    el.classList.remove('show');
+  }, 2400);
+}
+
 /* 取得當前網站網址（去掉查詢參數與 hash，保持乾淨） */
 function getSiteURL() {
   try {
@@ -1898,7 +1911,10 @@ function ensureHtml2Canvas() {
 
 /* 截取結果卡片（隱藏按鈕區、暫時移除卡片高度限制，保持完整內容） */
 function captureResultCard() {
-  return ensureHtml2Canvas().then(function (h2c) {
+  var timeoutPromise = new Promise(function (resolve) {
+    setTimeout(function () { resolve(null); }, 4500);
+  });
+  var workPromise = ensureHtml2Canvas().then(function (h2c) {
     var card = document.querySelector('#layer-over .card');
     if (!card) return null;
 
@@ -1932,6 +1948,7 @@ function captureResultCard() {
       return null;
     });
   }).catch(function () { return null; });
+  return Promise.race([workPromise, timeoutPromise]);
 }
 
 function dataURLtoBlob(dataURL) {
@@ -1989,14 +2006,20 @@ function shareResult() {
     }
 
     if (navigator.share) {
-      var payload;
-      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-        payload = { files: [file], text: text, title: '滿級人類' };
-      } else {
-        payload = { text: text, title: '滿級人類' };
-      }
-      navigator.share(payload).catch(function (err) {
-        if (!err || err.name !== 'AbortError') fallbackShare(text, dataURL);
+      var canFile = !!(file && navigator.canShare && navigator.canShare({ files: [file] }));
+      var primaryPayload = canFile
+        ? { files: [file], text: text, title: '滿級人類' }
+        : { text: text, title: '滿級人類' };
+
+      navigator.share(primaryPayload).catch(function (err) {
+        if (err && err.name === 'AbortError') return;
+        if (canFile) {
+          navigator.share({ text: text, title: '滿級人類' }).catch(function (err2) {
+            if (!err2 || err2.name !== 'AbortError') fallbackShare(text, dataURL);
+          });
+        } else {
+          fallbackShare(text, dataURL);
+        }
       });
       return;
     }
@@ -2043,9 +2066,30 @@ function bindUI() {
   var btnFlip = document.getElementById('btn-flip');
   var btnPause = document.getElementById('btn-pause');
 
+  var igUsername = IG_HANDLE.replace(/^@/, '').trim();
   var igLinks = document.querySelectorAll('a.ig-link');
   for (var i = 0; i < igLinks.length; i++) {
     igLinks[i].href = IG_URL;
+    igLinks[i].addEventListener('click', function (e) {
+      var isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+      if (isMobile && igUsername) {
+        e.preventDefault();
+        var opened = false;
+        var onHide = function () { opened = true; };
+        document.addEventListener('visibilitychange', onHide, { once: true });
+
+        var appUrl = 'instagram://user?username=' + encodeURIComponent(igUsername);
+        window.location.href = appUrl;
+
+        setTimeout(function () {
+          document.removeEventListener('visibilitychange', onHide);
+          if (!opened) {
+            var w = window.open(IG_URL, '_blank', 'noopener,noreferrer');
+            if (!w) window.location.href = IG_URL;
+          }
+        }, 700);
+      }
+    });
   }
 
   /* 音效開關 */
@@ -2142,3 +2186,6 @@ boot();
 </script>
 </body>
 </html>
+```[cite: 5]
+
+```
