@@ -5,15 +5,34 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#F4F1EA">
 <title>滿級人類</title>
+
+<!-- ── Open Graph（Threads / Facebook / WhatsApp / LINE / Discord） ── -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://your-domain.com/">
+<meta property="og:title" content="滿級人類">
+<meta property="og:description" content="用中文字的凹凸與字縫，堆出你的滿級人生。">
+<meta property="og:image" content="https://your-domain.com/cover.jpeg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="675">
+
+<!-- ── X（Twitter）卡片設定 ── -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:url" content="https://your-domain.com/">
+<meta name="twitter:title" content="滿級人類">
+<meta name="twitter:description" content="用中文字的凹凸與字縫，堆出你的滿級人生。">
+<meta name="twitter:image" content="https://your-domain.com/cover.jpeg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@200;300&display=swap">
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{
+    position:fixed;inset:0;
     margin:0;height:100%;width:100%;overflow:hidden;overscroll-behavior:none;touch-action:none;
     background:#F4F1EA;color:#17150F;
     user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+    -webkit-text-size-adjust:100%;
     font-family:"Noto Sans TC","PingFang TC","PingFang SC","Microsoft JhengHei UI","Microsoft JhengHei","Heiti TC","Microsoft YaHei UI","Microsoft YaHei",sans-serif;
   }
   #stage{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
@@ -1055,6 +1074,23 @@ window.addEventListener('pointerdown', function (e) {
 window.addEventListener('pointermove', onPointerMove, { passive: false });
 window.addEventListener('pointerup', onPointerUp);
 window.addEventListener('pointercancel', onPointerUp);
+
+/* 防止 iOS / Threads / X 內建瀏覽器雙指捏合手勢縮放 */
+['gesturestart', 'gesturechange', 'gestureend'].forEach(function (evtName) {
+  document.addEventListener(evtName, function (e) {
+    e.preventDefault();
+  }, { passive: false });
+});
+
+/* 防止在畫布或控制區觸控時引發瀏覽器原生滑動／下拉關閉 */
+document.addEventListener('touchmove', function (e) {
+  if (e.target === stage || (e.touches && e.touches.length >= 1)) {
+    var inOverlay = e.target && e.target.closest && e.target.closest('.layer:not(.hidden) .card');
+    if (!inOverlay) {
+      e.preventDefault();
+    }
+  }
+}, { passive: false });
 
 window.addEventListener('keydown', function (e) {
   var k = e.key;
